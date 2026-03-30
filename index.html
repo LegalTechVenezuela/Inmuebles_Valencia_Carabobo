@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Inmuebles Comerciales Valencia CVE</title>
+<style>
+  :root {
+    --azul: #1A5EBF;
+    --azul-claro: #E8F0FC;
+    --azul-texto: #0D3D85;
+    --verde: #1A7A4A;
+    --verde-claro: #E6F4ED;
+    --rojo: #C0392B;
+    --rojo-claro: #FDECEA;
+    --amarillo-claro: #FEF9EC;
+    --amarillo-borde: #F5C842;
+    --gris-fondo: #F4F5F7;
+    --gris-card: #FFFFFF;
+    --gris-borde: #DDE1E8;
+    --gris-texto: #6B7280;
+    --texto: #1A1D23;
+    --radio: 12px;
+    --radio-sm: 8px;
+    --sombra: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gris-fondo); color: var(--texto); min-height: 100vh; }
+  .app { max-width: 520px; margin: 0 auto; min-height: 100vh; background: var(--gris-fondo); }
+
+  /* TOPBAR */
+  .topbar { background: var(--azul); padding: 14px 16px 12px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
+  .logo { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .topbar-title { color: #fff; font-size: 15px; font-weight: 600; flex: 1; line-height: 1.2; }
+  .topbar-sub { color: rgba(255,255,255,0.7); font-size: 10px; }
+  .sync-pill { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.15); border-radius: 99px; padding: 4px 10px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; flex-shrink: 0; }
+  .sync-dot.off { background: #FCA5A5; }
+  .sync-dot.loading { background: #FCD34D; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .sync-text { color: rgba(255,255,255,0.9); font-size: 11px; white-space: nowrap; }
+
+  /* NAV */
+  .nav { display: flex; background: #fff; border-bottom: 1px solid var(--gris-borde); position: sticky; top: 58px; z-index: 99; }
+  .nav-btn { flex: 1; padding: 12px 4px 10px; font-size: 11px; color: var(--gris-texto); border: none; background: none; cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav-btn svg { opacity: 0.5; }
+  .nav-btn.active { color: var(--azul); border-bottom-color: var(--azul); font-weight: 600; }
+  .nav-btn.active svg { opacity: 1; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 14px 12px 80px; }
+  .screen.active { display: block; }
+
+  /* BANNER CONFIG */
+  .config-banner { background: var(--amarillo-claro); border: 1px solid var(--amarillo-borde); border-radius: var(--radio); padding: 12px 14px; margin-bottom: 14px; font-size: 13px; color: #7A5C00; line-height: 1.5; }
+  .config-banner strong { display: block; margin-bottom: 3px; font-size: 13px; }
+
+  /* STATS */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: #fff; border-radius: var(--radio); padding: 14px; box-shadow: var(--sombra); }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--texto); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--gris-texto); margin-top: 4px; }
+  .stat-card.azul .stat-num { color: var(--azul); }
+  .stat-card.verde .stat-num { color: var(--verde); }
+
+  /* CARDS */
+  .card { background: #fff; border-radius: var(--radio); padding: 14px; box-shadow: var(--sombra); margin-bottom: 12px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--texto); margin-bottom: 10px; }
+
+  /* PROP CARDS */
+  .prop-card { background: #fff; border-radius: var(--radio); padding: 13px 14px; box-shadow: var(--sombra); margin-bottom: 10px; cursor: pointer; border-left: 3px solid var(--azul); transition: transform .1s; }
+  .prop-card:active { transform: scale(0.98); }
+  .prop-nombre { font-size: 14px; font-weight: 600; color: var(--texto); margin-bottom: 3px; line-height: 1.3; }
+  .prop-dir { font-size: 12px; color: var(--gris-texto); margin-bottom: 6px; }
+  .prop-meta { font-size: 11px; color: var(--gris-texto); margin-bottom: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; }
+  .tag-tipo { background: var(--azul-claro); color: var(--azul-texto); }
+  .tag-precio { background: var(--verde-claro); color: var(--verde); }
+  .tag-m2 { background: var(--gris-fondo); color: var(--gris-texto); border: 1px solid var(--gris-borde); }
+  .tag-Excelente { background: #E6F4ED; color: #1A7A4A; }
+  .tag-Buena { background: var(--azul-claro); color: var(--azul-texto); }
+  .tag-Regular { background: #FEF3E2; color: #A05A00; }
+  .tag-Requiere { background: var(--rojo-claro); color: var(--rojo); }
+
+  /* FORM */
+  .form-section { font-size: 11px; font-weight: 700; color: var(--azul); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 8px; }
+  label { display: block; font-size: 12px; color: var(--gris-texto); margin-bottom: 4px; margin-top: 11px; }
+  input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--gris-borde); border-radius: var(--radio-sm); font-size: 14px; color: var(--texto); background: #fff; font-family: inherit; outline: none; transition: border-color .15s; }
+  input:focus, select:focus, textarea:focus { border-color: var(--azul); }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .req { color: var(--rojo); }
+
+  /* BUTTONS */
+  .btn { display: block; width: 100%; padding: 13px; border-radius: var(--radio); font-size: 15px; font-weight: 600; cursor: pointer; border: none; margin-top: 12px; font-family: inherit; transition: opacity .15s, transform .1s; }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--azul); color: #fff; }
+  .btn-primary:hover { background: var(--azul-texto); }
+  .btn-secondary { background: var(--gris-fondo); color: var(--texto); border: 1px solid var(--gris-borde); }
+  .btn-danger { background: var(--rojo-claro); color: var(--rojo); border: 1px solid #F5C6C2; }
+  .btn-sm { font-size: 13px; padding: 9px 14px; margin-top: 8px; }
+
+  /* DETAIL */
+  .back-btn { display: flex; align-items: center; gap: 5px; color: var(--azul); background: none; border: none; font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 12px; font-family: inherit; padding: 0; }
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--gris-fondo); font-size: 13px; gap: 12px; }
+  .detail-row:last-child { border-bottom: none; }
+  .dk { color: var(--gris-texto); min-width: 100px; flex-shrink: 0; }
+  .dv { color: var(--texto); font-weight: 600; text-align: right; word-break: break-word; }
+  .obs-box { background: var(--gris-fondo); border-radius: var(--radio-sm); padding: 11px 13px; font-size: 13px; color: var(--gris-texto); line-height: 1.6; margin-top: 12px; }
+
+  /* MISC */
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-wrap input { padding-left: 36px; background: #fff; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--gris-texto); }
+  .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .chip { white-space: nowrap; font-size: 12px; font-weight: 500; padding: 5px 13px; border-radius: 99px; border: 1px solid var(--gris-borde); background: #fff; color: var(--gris-texto); cursor: pointer; }
+  .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+  .empty { text-align: center; padding: 48px 20px; color: var(--gris-texto); font-size: 14px; line-height: 1.6; }
+  .msg-ok { background: var(--verde-claro); color: var(--verde); padding: 11px 14px; border-radius: var(--radio-sm); font-size: 13px; margin: 8px 0; font-weight: 500; }
+  .msg-err { background: var(--rojo-claro); color: var(--rojo); padding: 11px 14px; border-radius: var(--radio-sm); font-size: 13px; margin: 8px 0; font-weight: 500; }
+  .sort-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sort-row label { margin: 0; font-size: 12px; color: var(--gris-texto); white-space: nowrap; }
+  .sort-row select { flex: 1; font-size: 12px; padding: 6px 10px; }
+  .reciente-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--gris-fondo); cursor: pointer; gap: 8px; }
+  .reciente-item:last-child { border-bottom: none; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--gris-borde); border-top-color: var(--azul); border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-center { display: flex; justify-content: center; padding: 40px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--azul-claro); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--azul-texto); flex-shrink: 0; }
+  .user-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--gris-fondo); }
+  .export-step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--gris-fondo); align-items: flex-start; }
+  .export-step:last-child { border-bottom: none; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--azul); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 13px; color: var(--texto); line-height: 1.5; }
+  .step-text strong { font-weight: 600; }
+  .danger-zone { border: 1px solid #F5C6C2; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo">
+      <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div>
+      <div class="topbar-title">Inmuebles Comerciales</div>
+      <div class="topbar-sub">Valencia · Carabobo · Venezuela</div>
+    </div>
+    <div class="sync-pill">
+      <div class="sync-dot loading" id="sync-dot"></div>
+      <span class="sync-text" id="sync-text">conectando</span>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn active" onclick="ir('dashboard')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Inicio
+    </button>
+    <button class="nav-btn" onclick="ir('lista')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Lista
+    </button>
+    <button class="nav-btn" onclick="ir('agregar')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Nuevo
+    </button>
+    <button class="nav-btn" onclick="ir('exportar')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Datos
+    </button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen active" id="screen-dashboard">
+    <div id="config-aviso"></div>
+    <div class="stats-grid">
+      <div class="stat-card azul"><div class="stat-num" id="s-total">—</div><div class="stat-label">Total inmuebles</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-locales">—</div><div class="stat-label">Locales comerciales</div></div>
+      <div class="stat-card verde"><div class="stat-num" id="s-prom">—</div><div class="stat-label">Precio prom. USD</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-sinprecio">—</div><div class="stat-label">Sin precio indicado</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Últimos registros</div>
+      <div id="recientes"><div class="loading-center"><span class="spinner"></span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Distribución por tipo</div>
+      <canvas id="chart-tipos" height="130"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Inmuebles por parroquia</div>
+      <canvas id="chart-parr" height="160"></canvas>
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="screen" id="screen-lista">
+    <div class="search-wrap">
+      <svg class="search-icon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Buscar nombre, dirección, parroquia..." oninput="renderLista()">
+    </div>
+    <div class="filter-row">
+      <button class="chip on" onclick="setFiltro('')">Todos</button>
+      <button class="chip" onclick="setFiltro('Local comercial')">Locales</button>
+      <button class="chip" onclick="setFiltro('Oficina')">Oficinas</button>
+      <button class="chip" onclick="setFiltro('Galpón')">Galpones</button>
+      <button class="chip" onclick="setFiltro('Edificio comercial')">Edificios</button>
+      <button class="chip" onclick="setFiltro('Otro')">Otros</button>
+    </div>
+    <div class="sort-row">
+      <label>Ordenar:</label>
+      <select id="sort-sel" onchange="renderLista()">
+        <option value="fecha_desc">Más recientes</option>
+        <option value="precio_asc">Precio ↑</option>
+        <option value="precio_desc">Precio ↓</option>
+        <option value="m2_desc">Mayor área</option>
+      </select>
+    </div>
+    <div id="lista-container"><div class="loading-center"><span class="spinner"></span></div></div>
+  </div>
+
+  <!-- DETALLE -->
+  <div class="screen" id="screen-detalle">
+    <button class="back-btn" onclick="ir('lista')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver a la lista
+    </button>
+    <div id="detalle-content"></div>
+  </div>
+
+  <!-- FORMULARIO -->
+  <div class="screen" id="screen-agregar">
+    <div id="form-msg"></div>
+    <div class="card">
+      <div class="user-row">
+        <div class="avatar" id="user-avatar">?</div>
+        <div>
+          <div style="font-size:14px;font-weight:600" id="form-titulo">Nuevo inmueble comercial</div>
+          <div style="font-size:11px;color:var(--gris-texto)" id="user-sub">Completa los campos para registrar</div>
+        </div>
+      </div>
+
+      <div class="form-section">Identificación del registrador</div>
+      <label>Tu nombre completo <span class="req">*</span></label>
+      <input type="text" id="f-usuario" placeholder="Ej: María Alejandra González" oninput="actualizarAvatar()">
+
+      <div class="form-section">Datos del inmueble</div>
+      <label>Nombre o referencia <span class="req">*</span></label>
+      <input type="text" id="f-nombre" placeholder="Ej: Local PB Av. Bolívar frente al BCV">
+
+      <label>Tipo de inmueble <span class="req">*</span></label>
+      <select id="f-tipo">
+        <option value="">Seleccionar...</option>
+        <option>Local comercial</option>
+        <option>Oficina</option>
+        <option>Galpón</option>
+        <option>Edificio comercial</option>
+        <option>Otro</option>
+      </select>
+
+      <label>Parroquia / Sector <span class="req">*</span></label>
+      <select id="f-parroquia">
+        <option value="">Seleccionar...</option>
+        <option>El Socorro</option>
+        <option>San Blas</option>
+        <option>Santa Rosa</option>
+        <option>Catedral</option>
+        <option>San José</option>
+        <option>Candelaria</option>
+        <option>Rafael Urdaneta</option>
+        <option>Miguel Peña</option>
+        <option>Otras zonas</option>
+      </select>
+
+      <label>Dirección exacta <span class="req">*</span></label>
+      <input type="text" id="f-direccion" placeholder="Calle, edificio, piso, local N°...">
+
+      <div class="form-section">Información comercial</div>
+      <label>Precio de venta (USD)</label>
+      <input type="number" id="f-precio-usd" placeholder="0" min="0">
+
+      <label>Precio referencial (Bs.)</label>
+      <input type="number" id="f-precio-bs" placeholder="0" min="0">
+
+      <label>Área construida (m²)</label>
+      <input type="number" id="f-m2" placeholder="0" min="0">
+
+      <label>Número de plantas</label>
+      <input type="number" id="f-plantas" placeholder="1" min="1" value="1">
+
+      <label>Condición del inmueble</label>
+      <select id="f-condicion">
+        <option value="">Seleccionar...</option>
+        <option>Excelente</option>
+        <option>Buena</option>
+        <option>Regular</option>
+        <option>Requiere remodelación</option>
+      </select>
+
+      <div class="form-section">Contacto y fuente</div>
+      <label>Nombre del contacto / vendedor</label>
+      <input type="text" id="f-contacto" placeholder="Nombre completo">
+
+      <label>Teléfono / WhatsApp</label>
+      <input type="tel" id="f-telefono" placeholder="0412-0000000">
+
+      <label>Fuente de información</label>
+      <select id="f-fuente">
+        <option value="">Seleccionar...</option>
+        <option>Aviso en fachada</option>
+        <option>OLX / MercadoLibre</option>
+        <option>Inmobiliaria</option>
+        <option>Referido / tercero</option>
+        <option>Redes sociales</option>
+        <option>Otra fuente</option>
+      </select>
+
+      <label>URL del anuncio</label>
+      <input type="url" id="f-url" placeholder="https://...">
+
+      <div class="form-section">Observaciones legales y técnicas</div>
+      <label>Observaciones</label>
+      <textarea id="f-obs" placeholder="Estado legal, solvencias municipales, zonificación, estacionamiento, uso conforme, restricciones, etc."></textarea>
+
+      <button class="btn btn-primary" id="btn-guardar" onclick="guardarInmueble()">Guardar inmueble</button>
+      <button class="btn btn-secondary" onclick="cancelar()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- EXPORTAR / DATOS -->
+  <div class="screen" id="screen-exportar">
+    <div class="card">
+      <div class="card-title">Exportar base de datos</div>
+      <button class="btn btn-primary btn-sm" onclick="exportCSV()">⬇ Descargar CSV (Excel)</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportJSON()">⬇ Descargar JSON (respaldo)</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Importar datos</div>
+      <div style="font-size:12px;color:var(--gris-texto);margin-bottom:8px">Fusiona registros desde un respaldo JSON sin duplicar.</div>
+      <input type="file" id="import-file" accept=".json" style="font-size:13px">
+      <button class="btn btn-secondary btn-sm" onclick="importJSON()">Importar y fusionar</button>
+    </div>
+    <div class="card danger-zone">
+      <div class="card-title" style="color:var(--rojo)">Zona de peligro</div>
+      <div style="font-size:12px;color:var(--gris-texto);margin-bottom:6px">Borra todos los registros de la base de datos para todos los usuarios.</div>
+      <button class="btn btn-danger btn-sm" onclick="borrarTodo()">Borrar todos los registros</button>
+    </div>
+    <div id="export-msg"></div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN FIREBASE — REEMPLAZA ESTOS VALORES
+// Obtén estos datos en: Firebase Console > Tu proyecto >
+// Configuración del proyecto > Tus aplicaciones > SDK setup
+// ============================================================
+const firebaseConfig = {
+  apiKey: "TU_API_KEY",
+  authDomain: "TU_PROJECT_ID.firebaseapp.com",
+  projectId: "TU_PROJECT_ID",
+  storageBucket: "TU_PROJECT_ID.appspot.com",
+  messagingSenderId: "TU_MESSAGING_SENDER_ID",
+  appId: "TU_APP_ID"
+};
+// ============================================================
+
+const CONFIGURADO = !firebaseConfig.apiKey.includes('TU_');
+let db, unsubscribe;
+let inmuebles = [];
+let editandoId = null;
+let filtroTipo = '';
+let chartTipos = null, chartParr = null;
+
+function setSyncStatus(estado, texto) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot ' + (estado === 'ok' ? '' : estado === 'error' ? 'off' : 'loading');
+  txt.textContent = texto;
+}
+
+function mostrarConfigAviso() {
+  if (!CONFIGURADO) {
+    document.getElementById('config-aviso').innerHTML = `
+      <div class="config-banner">
+        <strong>⚠ Configuración pendiente</strong>
+        Reemplaza los valores de <code>firebaseConfig</code> en el archivo <code>index.html</code> con los datos de tu proyecto Firebase para activar la sincronización en la nube.
+      </div>`;
+  }
+}
+
+function iniciar() {
+  mostrarConfigAviso();
+  if (!CONFIGURADO) {
+    setSyncStatus('error', 'no configurado');
+    cargarLocal();
+    return;
+  }
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    setSyncStatus('loading', 'conectando...');
+    unsubscribe = db.collection('inmuebles').orderBy('timestamp', 'asc')
+      .onSnapshot(snap => {
+        inmuebles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setSyncStatus('ok', 'en línea');
+        actualizar();
+      }, err => {
+        setSyncStatus('error', 'sin conexión');
+        console.error(err);
+      });
+  } catch(e) {
+    setSyncStatus('error', 'error config');
+    cargarLocal();
+  }
+}
+
+function cargarLocal() {
+  try {
+    const d = localStorage.getItem('ivc_local');
+    inmuebles = d ? JSON.parse(d) : [];
+  } catch(e) { inmuebles = []; }
+  actualizar();
+}
+
+async function guardarDoc(datos) {
+  if (CONFIGURADO && db) {
+    if (editandoId) {
+      await db.collection('inmuebles').doc(editandoId).update(datos);
+    } else {
+      await db.collection('inmuebles').add({ ...datos, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+    }
+  } else {
+    if (editandoId) {
+      const idx = inmuebles.findIndex(x => x.id === editandoId);
+      if (idx > -1) inmuebles[idx] = { ...inmuebles[idx], ...datos };
+    } else {
+      inmuebles.push({ ...datos, id: 'loc_' + Date.now(), timestamp: Date.now() });
+    }
+    localStorage.setItem('ivc_local', JSON.stringify(inmuebles));
+    actualizar();
+  }
+}
+
+async function eliminarDoc(id) {
+  if (CONFIGURADO && db) {
+    await db.collection('inmuebles').doc(id).delete();
+  } else {
+    inmuebles = inmuebles.filter(x => x.id !== id);
+    localStorage.setItem('ivc_local', JSON.stringify(inmuebles));
+    actualizar();
+  }
+}
+
+function actualizar() {
+  const total = inmuebles.length;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-locales').textContent = inmuebles.filter(i => i.tipo === 'Local comercial').length;
+  const cp = inmuebles.filter(i => i.precio_usd && Number(i.precio_usd) > 0);
+  const prom = cp.length ? Math.round(cp.reduce((a, i) => a + Number(i.precio_usd), 0) / cp.length) : 0;
+  document.getElementById('s-prom').textContent = prom ? '$' + prom.toLocaleString('es-VE') : '—';
+  document.getElementById('s-sinprecio').textContent = inmuebles.filter(i => !i.precio_usd || Number(i.precio_usd) === 0).length;
+  renderRecientes();
+  renderLista();
+  renderCharts();
+}
+
+function renderRecientes() {
+  const el = document.getElementById('recientes');
+  const u = [...inmuebles].reverse().slice(0, 5);
+  if (!u.length) { el.innerHTML = '<div style="font-size:13px;color:var(--gris-texto)">Sin registros aún. Agrega el primero.</div>'; return; }
+  el.innerHTML = u.map(i => `
+    <div class="reciente-item" onclick="verDetalle('${i.id}')">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.nombre}</div>
+        <div style="font-size:11px;color:var(--gris-texto)">${[i.parroquia, i.tipo].filter(Boolean).join(' · ')}${i.usuario ? ' · ' + i.usuario : ''}</div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--verde);white-space:nowrap">${i.precio_usd && Number(i.precio_usd) ? '$' + Number(i.precio_usd).toLocaleString('es-VE') : ''}</div>
+    </div>`).join('');
+}
+
+function renderCharts() {
+  const tipos = ['Local comercial', 'Oficina', 'Galpón', 'Edificio comercial', 'Otro'];
+  const cTipos = tipos.map(t => inmuebles.filter(i => i.tipo === t).length);
+  const ctx1 = document.getElementById('chart-tipos').getContext('2d');
+  if (chartTipos) chartTipos.destroy();
+  chartTipos = new Chart(ctx1, {
+    type: 'bar',
+    data: { labels: tipos, datasets: [{ data: cTipos, backgroundColor: ['#1A5EBF','#1A7A4A','#D97706','#7C3AED','#9CA3AF'], borderRadius: 6, borderSkipped: false }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } }, x: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+  const parroquias = ['El Socorro', 'San Blas', 'Santa Rosa', 'Catedral', 'San José', 'Candelaria', 'Rafael Urdaneta', 'Miguel Peña', 'Otras zonas'];
+  const usadas = parroquias.map(p => ({ p, c: inmuebles.filter(i => i.parroquia === p).length })).filter(x => x.c > 0);
+  const ctx2 = document.getElementById('chart-parr').getContext('2d');
+  if (chartParr) chartParr.destroy();
+  if (!usadas.length) return;
+  chartParr = new Chart(ctx2, {
+    type: 'bar',
+    data: { labels: usadas.map(x => x.p), datasets: [{ data: usadas.map(x => x.c), backgroundColor: '#1A5EBF', borderRadius: 5, borderSkipped: false }] },
+    options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } }, y: { ticks: { font: { size: 10 } }, grid: { display: false } } } }
+  });
+}
+
+let filtroActivo = '';
+function setFiltro(t) {
+  filtroActivo = t;
+  const labels = { '': 'Todos', 'Local comercial': 'Locales', 'Oficina': 'Oficinas', 'Galpón': 'Galpones', 'Edificio comercial': 'Edificios', 'Otro': 'Otros' };
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.textContent.trim() === (labels[t] || t)));
+  renderLista();
+}
+
+function renderLista() {
+  const q = (document.getElementById('search-input') || {}).value || '';
+  const sort = (document.getElementById('sort-sel') || {}).value || 'fecha_desc';
+  const el = document.getElementById('lista-container');
+  let datos = inmuebles.filter(i => {
+    const b = (i.nombre + i.direccion + i.parroquia + i.tipo + (i.obs || '') + (i.usuario || '')).toLowerCase();
+    return (!q || b.includes(q.toLowerCase())) && (!filtroActivo || i.tipo === filtroActivo);
+  });
+  if (sort === 'precio_asc') datos.sort((a, b) => (Number(a.precio_usd) || 0) - (Number(b.precio_usd) || 0));
+  else if (sort === 'precio_desc') datos.sort((a, b) => (Number(b.precio_usd) || 0) - (Number(a.precio_usd) || 0));
+  else if (sort === 'm2_desc') datos.sort((a, b) => (Number(b.m2) || 0) - (Number(a.m2) || 0));
+  else datos = [...datos].reverse();
+  if (!datos.length) { el.innerHTML = '<div class="empty">Sin resultados.<br>Intenta con otro filtro o agrega el primer inmueble.</div>'; return; }
+  el.innerHTML = datos.map(i => {
+    const cond = i.condicion || '';
+    const tagCond = ['Excelente', 'Buena', 'Regular'].includes(cond) ? 'tag-' + cond : 'tag-Requiere';
+    return `<div class="prop-card" onclick="verDetalle('${i.id}')">
+      <div class="prop-nombre">${i.nombre}</div>
+      <div class="prop-dir">${[i.direccion, i.parroquia].filter(Boolean).join(' · ')}</div>
+      ${i.usuario ? `<div class="prop-meta">Registrado por: ${i.usuario}${i.fecha ? ' · ' + i.fecha : ''}</div>` : ''}
+      <div class="tags">
+        ${i.tipo ? `<span class="tag tag-tipo">${i.tipo}</span>` : ''}
+        ${i.precio_usd && Number(i.precio_usd) ? `<span class="tag tag-precio">$${Number(i.precio_usd).toLocaleString('es-VE')}</span>` : ''}
+        ${i.m2 ? `<span class="tag tag-m2">${i.m2} m²</span>` : ''}
+        ${cond ? `<span class="tag ${tagCond}">${cond}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function verDetalle(id) {
+  const i = inmuebles.find(x => x.id === id);
+  if (!i) return;
+  const filas = [
+    ['Tipo', i.tipo], ['Parroquia', i.parroquia], ['Dirección', i.direccion],
+    ['Precio USD', i.precio_usd && Number(i.precio_usd) ? '$' + Number(i.precio_usd).toLocaleString('es-VE') : 'No indicado'],
+    ['Precio Bs.', i.precio_bs && Number(i.precio_bs) ? 'Bs. ' + Number(i.precio_bs).toLocaleString('es-VE') : 'No indicado'],
+    ['Área', i.m2 ? i.m2 + ' m²' : 'No indicado'], ['Plantas', i.plantas || '1'],
+    ['Condición', i.condicion || '—'], ['Contacto', i.contacto || '—'],
+    ['Teléfono', i.telefono || '—'], ['Fuente', i.fuente || '—'],
+    ['Registrado por', i.usuario || '—'], ['Fecha', i.fecha || '—']
+  ].filter(r => r[1] && r[1] !== '—');
+  document.getElementById('detalle-content').innerHTML = `
+    <div class="card">
+      <div style="font-size:16px;font-weight:700;margin-bottom:5px;line-height:1.3">${i.nombre}</div>
+      ${i.url ? `<a href="${i.url}" target="_blank" rel="noopener" style="font-size:12px;color:var(--azul);font-weight:600">Ver anuncio original →</a>` : ''}
+      <div style="margin-top:12px">${filas.map(r => `<div class="detail-row"><span class="dk">${r[0]}</span><span class="dv">${r[1]}</span></div>`).join('')}</div>
+      ${i.obs ? `<div class="obs-box">${i.obs}</div>` : ''}
+      <button class="btn btn-secondary btn-sm" onclick="editarInmueble('${i.id}')">Editar este inmueble</button>
+      <button class="btn btn-danger btn-sm" onclick="eliminarInmueble('${i.id}')">Eliminar inmueble</button>
+    </div>`;
+  ir('detalle');
+}
+
+function editarInmueble(id) {
+  const i = inmuebles.find(x => x.id === id);
+  if (!i) return;
+  editandoId = id;
+  document.getElementById('form-titulo').textContent = 'Editar inmueble';
+  document.getElementById('btn-guardar').textContent = 'Guardar cambios';
+  const m = { 'f-usuario': 'usuario', 'f-nombre': 'nombre', 'f-tipo': 'tipo', 'f-parroquia': 'parroquia', 'f-direccion': 'direccion', 'f-precio-usd': 'precio_usd', 'f-precio-bs': 'precio_bs', 'f-m2': 'm2', 'f-plantas': 'plantas', 'f-condicion': 'condicion', 'f-contacto': 'contacto', 'f-telefono': 'telefono', 'f-fuente': 'fuente', 'f-url': 'url', 'f-obs': 'obs' };
+  Object.entries(m).forEach(([el, k]) => { const e = document.getElementById(el); if (e) e.value = i[k] || ''; });
+  actualizarAvatar();
+  ir('agregar');
+}
+
+function cancelar() {
+  editandoId = null;
+  limpiarForm();
+  document.getElementById('form-titulo').textContent = 'Nuevo inmueble comercial';
+  document.getElementById('btn-guardar').textContent = 'Guardar inmueble';
+  ir('lista');
+}
+
+function limpiarForm() {
+  ['f-usuario','f-nombre','f-tipo','f-parroquia','f-direccion','f-precio-usd','f-precio-bs','f-m2','f-condicion','f-contacto','f-telefono','f-fuente','f-url','f-obs'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
+  });
+  const p = document.getElementById('f-plantas'); if (p) p.value = 1;
+}
+
+function actualizarAvatar() {
+  const n = (document.getElementById('f-usuario') || {}).value || '';
+  const ini = n.trim().split(' ').map(w => w[0] || '').slice(0, 2).join('').toUpperCase() || '?';
+  document.getElementById('user-avatar').textContent = ini;
+  document.getElementById('user-sub').textContent = n || 'Completa los campos para registrar';
+}
+
+async function guardarInmueble() {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  const tipo = document.getElementById('f-tipo').value;
+  const parroquia = document.getElementById('f-parroquia').value;
+  const direccion = document.getElementById('f-direccion').value.trim();
+  const usuario = document.getElementById('f-usuario').value.trim();
+  const msg = document.getElementById('form-msg');
+  if (!nombre || !tipo || !parroquia || !direccion || !usuario) {
+    msg.innerHTML = '<div class="msg-err">Completa todos los campos obligatorios marcados con *</div>';
+    setTimeout(() => msg.innerHTML = '', 3000);
+    return;
+  }
+  msg.innerHTML = '<div style="padding:8px;font-size:13px;color:var(--gris-texto);display:flex;align-items:center;gap:8px"><span class="spinner"></span> Guardando...</div>';
+  const datos = {
+    usuario, nombre, tipo, parroquia, direccion,
+    precio_usd: document.getElementById('f-precio-usd').value || '',
+    precio_bs: document.getElementById('f-precio-bs').value || '',
+    m2: document.getElementById('f-m2').value || '',
+    plantas: document.getElementById('f-plantas').value || '1',
+    condicion: document.getElementById('f-condicion').value || '',
+    contacto: document.getElementById('f-contacto').value.trim(),
+    telefono: document.getElementById('f-telefono').value.trim(),
+    fuente: document.getElementById('f-fuente').value || '',
+    url: document.getElementById('f-url').value.trim(),
+    obs: document.getElementById('f-obs').value.trim(),
+    fecha: new Date().toLocaleDateString('es-VE')
+  };
+  try {
+    await guardarDoc(datos);
+    editandoId = null;
+    limpiarForm();
+    document.getElementById('form-titulo').textContent = 'Nuevo inmueble comercial';
+    document.getElementById('btn-guardar').textContent = 'Guardar inmueble';
+    msg.innerHTML = '<div class="msg-ok">Inmueble guardado correctamente.</div>';
+    setTimeout(() => { msg.innerHTML = ''; ir('lista'); }, 1500);
+  } catch(e) {
+    msg.innerHTML = '<div class="msg-err">Error al guardar. Verifica la conexión.</div>';
+  }
+}
+
+async function eliminarInmueble(id) {
+  if (!confirm('¿Eliminar este inmueble? Esta acción no se puede deshacer.')) return;
+  await eliminarDoc(id);
+  ir('lista');
+}
+
+function exportCSV() {
+  if (!inmuebles.length) { alert('Sin datos para exportar.'); return; }
+  const cab = ['Registrador','Fecha','Nombre','Tipo','Parroquia','Dirección','Precio USD','Precio Bs','m²','Plantas','Condición','Contacto','Teléfono','Fuente','URL','Observaciones'];
+  const keys = ['usuario','fecha','nombre','tipo','parroquia','direccion','precio_usd','precio_bs','m2','plantas','condicion','contacto','telefono','fuente','url','obs'];
+  const filas = inmuebles.map(i => keys.map(k => `"${(i[k] || '').toString().replace(/"/g, '""')}"`).join(','));
+  descargar('\uFEFF' + cab.join(',') + '\n' + filas.join('\n'), 'InmueblesValencia_CVE.csv', 'text/csv');
+}
+
+function exportJSON() {
+  if (!inmuebles.length) { alert('Sin datos.'); return; }
+  descargar(JSON.stringify(inmuebles, null, 2), 'Backup_InmueblesValencia.json', 'application/json');
+}
+
+function descargar(contenido, nombre, tipo) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  a.download = nombre; a.click();
+  const m = document.getElementById('export-msg');
+  m.innerHTML = '<div class="msg-ok" style="margin-top:10px">Archivo generado correctamente.</div>';
+  setTimeout(() => m.innerHTML = '', 2000);
+}
+
+function importJSON() {
+  const file = document.getElementById('import-file').files[0];
+  if (!file) { alert('Selecciona un archivo JSON.'); return; }
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const datos = JSON.parse(e.target.result);
+      if (!Array.isArray(datos)) throw new Error();
+      const existentes = new Set(inmuebles.map(i => i.id));
+      let nuevos = 0;
+      for (const d of datos) {
+        if (!existentes.has(d.id)) {
+          if (CONFIGURADO && db) {
+            await db.collection('inmuebles').add({ ...d, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+          } else {
+            inmuebles.push(d);
+          }
+          nuevos++;
+        }
+      }
+      if (!CONFIGURADO) localStorage.setItem('ivc_local', JSON.stringify(inmuebles));
+      actualizar();
+      const m = document.getElementById('export-msg');
+      m.innerHTML = `<div class="msg-ok" style="margin-top:10px">${nuevos} registros nuevos importados.</div>`;
+    } catch(e) {
+      document.getElementById('export-msg').innerHTML = '<div class="msg-err" style="margin-top:10px">Archivo inválido o con errores.</div>';
+    }
+  };
+  reader.readAsText(file);
+}
+
+async function borrarTodo() {
+  if (!confirm('¿Borrar TODOS los registros? Esta acción es permanente y afecta a todos los usuarios.')) return;
+  if (!confirm('Confirma nuevamente: ¿Estás segura de borrar toda la base de datos?')) return;
+  if (CONFIGURADO && db) {
+    const snap = await db.collection('inmuebles').get();
+    const batch = db.batch();
+    snap.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  } else {
+    inmuebles = [];
+    localStorage.removeItem('ivc_local');
+    actualizar();
+  }
+  document.getElementById('export-msg').innerHTML = '<div class="msg-ok" style="margin-top:10px">Base de datos borrada.</div>';
+}
+
+function ir(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  const map = { dashboard: 0, lista: 1, agregar: 2, exportar: 3 };
+  const btns = document.querySelectorAll('.nav-btn');
+  if (map[screen] !== undefined) btns[map[screen]].classList.add('active');
+  if (screen === 'lista') renderLista();
+  if (screen === 'agregar' && !editandoId) {
+    document.getElementById('form-titulo').textContent = 'Nuevo inmueble comercial';
+    document.getElementById('btn-guardar').textContent = 'Guardar inmueble';
+    editandoId = null;
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>
